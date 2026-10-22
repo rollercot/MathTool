@@ -36,5 +36,24 @@ def build_parser():
     p.add_argument("--to", type=float, required=True, help="Верхний предел")
     p.add_argument("--steps", type=int, required=True, help="Число шагов")
 
+    #fill
+    p = sub.add_parser("fill", help="Генерация случайных чисел", allow_abbrev=False)
+    p.add_argument("-c", "--count", type=int, required=True, help="Количество элементов")
+    p.add_argument("--min", type=int, default=-100, help="Нижняя граница")
+    p.add_argument("--max", type=int, default=100, help="Верхняя граница")
+    p.add_argument("--seed", type=int, help="Начальное значение генератора")
+    p.add_argument("-o", "--output", type=str, help="Файл для сохранения")
+
+    #sort
+    p = sub.add_parser("sort", help="Сортировка массива", allow_abbrev=False)
+    p.add_argument("-m", "--method", type=str, required=True,choices=["bubble", "selection", "insertion", "counting"], help="Метод")
+    p.add_argument("--order", type=str, choices=["asc", "desc"], default="asc", help="Направление")
+    p.add_argument("-i", "--input", type=str, help="Файл с массивом")
+    p.add_argument("-o", "--output", type=str, help="Файл для результата")
+
+    #search 
+    p = sub.add_parser("search", help="Двоичный поиск", allow_abbrev=False)
+    p.add_argument("-v", "--value", type=int, required=True, help="Искомое число")
+    p.add_argument("-i", "--input", type=str, help="Файл с массивом")
 
     return parser

@@ -169,3 +169,41 @@
     Ожидается : (Ошибка argparse: --steps is required), код 2
 59. python mathtool.py integrate --func nosuch --from 0 --to 20 --steps 100
     Ожидается : (Ошибка argparse: invalid choice), код 2
+       Лабораторная работа 3: массивы
+
+     fill (генерация)
+
+60. python mathtool.py fill -c 5 --seed 42
+    Ожидается : 63 -72 -94 89 -30
+                код возврата 0
+61. python mathtool.py fill -c 0
+    Ожидается : (Ошибка: количество элементов вне диапазона 1..1000000), код 1
+62. python mathtool.py fill -c 5 --min -200
+    Ожидается : (Ошибка: границы выходят за пределы -100..100), код 1
+
+     sort (сортировки)
+
+63. python mathtool.py sort -m bubble -i example.txt
+    Ожидается : -76 -5 24 43 81
+                Массив отсортирован.
+                (в stderr: Время операции sort (bubble): ...)
+                код возврата 0
+64. python mathtool.py sort -m selection -i example.txt -o example_sorted.txt
+    Ожидается : Записано элементов: 5 в файл example_sorted.txt
+                Массив отсортирован.
+                код возврата 0
+65. python mathtool.py sort -m counting -i example.txt --order desc
+    Ожидается : 81 43 24 -5 -76
+                Массив отсортирован.
+                код возврата 0
+
+     search (двоичный поиск)
+
+66. python mathtool.py search -v 43 -i example_sorted.txt
+    Ожидается : Значение 43 имеет элемент с индексом 4.
+                код возврата 0
+67. python mathtool.py search -v 15 -i example_sorted.txt
+    Ожидается : Значение 15 не найдено.
+                код возврата 1
+68. python mathtool.py search -v 43 -i example.txt
+    Ожидается : (Ошибка: массив не упорядочен по возрастанию), код 1

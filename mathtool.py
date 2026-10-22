@@ -1,10 +1,15 @@
 import sys
 import math
 import cli
+import time 
+
 from calc import equation
 from calc import stats
 from calc import series
 from calc import integration
+from calc import sorting
+from calc import arrays
+
 
 
 #Обработка команды solve
@@ -155,11 +160,127 @@ def handle_integration(args):
     print(formula)
     print(f"Значение интеграла: {result:.4f}")
 
+
+#Читаем массив с файла или клавы
+def read_array(input_path):
+    values = []
+    if input_path is not None:
+        with open(input_path, encoding="utf-8-sig") as f:
+            text = f.read()
+            text = text.replace(",", " ")
+            for word in text.split():
+                values.append(int(word))
+    else:
+        print("Введите числа :", file=sys.stderr)
+        while True:
+            try:
+                line = input()
+            except EOFError:
+                break
+            if line.strip() == "":
+                break
+            line = line.replace(",", " ")
+            for word in line.split():
+                values.append(int(word))
+                
+    arrays.check_array(values)
+    return values
+
+
+#Записываем массив в файл или на экран
+def write_array(values, output_path):
+    text = " ".join(str(x) for x in values)
+    if output_path is not None:
+        with open(output_path, "w", encoding="utf-8") as f:
+            f.write(text + "\n")
+        print(f"Записано элементов: {len(values)} в файл {output_path}")
+    else:
+        print(text)
+
+
+def handle_fill(args):
+    arrays.check_count(args.count)
+    arrays.check_bounds(args.min, args.max)
+    
+    values = arrays.fill(args.count, args.min, args.max, args.seed)
+    write_array(values, args.output)
+    return 0
+
+def handle_sort(args):
+    values = read_array(args.input)
+    
+    method = sorting.METHODS[args.method]
+    descending = (args.order == "desc")
+    
+    start = time.perf_counter()
+    method(values, descending)
+    end = time.perf_counter()
+    
+    print(f"Время операции sort ({args.method}): {end - start:.6f} с", file=sys.stderr)
+    
+    write_array(values, args.output)
+    print("Массив отсортирован.")
+    return 0
+
+def handle_search(args):
+    if abs(args.value) > arrays.MAX_SEARCH:
+        raise ValueError(f"искомое число по модулю больше {arrays.MAX_SEARCH}")
+        
+    values = read_array(args.input)
+    
+    for i in range(len(values) - 1):
+        if values[i] > values[i + 1]:
+            raise ValueError("массив не упорядочен по возрастанию")
+            
+    index = arrays.binary_search(values, args.value)
+    
+    if index is None:
+        print(f"Значение {args.value} не найдено.")
+        return 1
+        
+    print(f"Значение {args.value} имеет элемент с индексом {index + 1}.")
+    return 0
+
+
+#Численное интегрирование
+def handle_integrate(args):
+    f, formula, low, high, closed = integration.FUNCTIONS[args.func]
+
+    # Проверка параметров ДО вывода формулы
+    if not (math.isfinite(args.start) and math.isfinite(args.to)):
+        raise ValueError("пределы интегрирования должны быть конечными")
+
+    if not (args.start < args.to):
+        raise ValueError("нижний предел должен быть меньше верхнего")
+
+    # Проверка попадания в промежуток функции
+    if closed:
+        inside = low <= args.start <= high and low <= args.to <= high
+    else:
+        inside = low < args.start < high and low < args.to < high
+    if not inside:
+        raise ValueError("предел вне промежутка функции")
+
+    if not (integration.MIN_STEPS <= args.steps <= integration.MAX_STEPS):
+        raise ValueError("количество шагов вне диапазона")
+
+    # Вычисление
+    result = integration.integrate(f, args.start, args.to, args.steps)
+
+    # Вывод
+    print(formula)
+    print(f"Значение интеграла: {result:.4f}")
+
+    return 0
+
 HANDLERS = {
     "solve": handle_solve,
     "stats": handle_stats,
     "series": handle_series,
-    "integrate": handle_integration,
+    "integrate": handle_integrate,
+    "fill": handle_fill,
+    "sort": handle_sort,
+    "search": handle_search,
 }
 
 
